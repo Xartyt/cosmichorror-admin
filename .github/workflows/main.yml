@@ -1,4 +1,4 @@
-name: Build Mod v3
+name: Build Mod v4
 on: [push]
 jobs:
   build:
@@ -175,3 +175,4 @@ jobs:
           package com.cosmichorror.admin.mixin;
           import com.cosmichorror.admin.AdminState;
           import net.minecraft.client.gui.screen.GameMenuScreen;
+        
