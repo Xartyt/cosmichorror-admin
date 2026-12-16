@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.cosmichorror.admin.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "InGameHudMixin",
+    "DebugHudMixin",
+    "GameMenuScreenMixin",
+    "GameRendererMixin",
+    "SimpleOptionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "cosmichorroradmin",
+  "version": "${version}",
+  "name": "CosmicHorror Admin",
+  "description": "CosmicHorror sunucu yoneticileri icin G tuslu kontrol ve atmosfer modu.",
+  "authors": [
+    "prolaysgamer"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.cosmichorror.admin.CosmicHorrorAdminClient"
+    ]
+  },
+  "mixins": [
+    "cosmichorroradmin.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
