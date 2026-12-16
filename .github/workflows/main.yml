@@ -1,178 +1,25 @@
-name: Build Mod v4
+name: Build CosmicHorrorAdmin
 on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Fix Folder Structure
+        run: |
+          mkdir -p src/main/java/com/cosmichorror/admin/mixin
+          mkdir -p src/main/resources/assets/cosmichorroradmin/lang
+          mv AdminScreen.java AdminState.java CosmicHorrorAdminClient.java src/main/java/com/cosmichorror/admin/ || true
+          mv *Mixin.java src/main/java/com/cosmichorror/admin/mixin/ || true
+          mv fabric.mod.json cosmichorroradmin.mixins.json src/main/resources/ || true
+          mv en_us.json tr_tr.json src/main/resources/assets/cosmichorroradmin/lang/ || true
       - uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v3
-      - name: Create Mod Files
-        run: |
-          mkdir -p src/main/java/com/cosmichorror/admin/mixin src/main/resources
-          cat << 'EOF' > settings.gradle
-          pluginManagement { repositories { maven { url = 'https://fabricmc.net' }; mavenCentral(); gradlePluginPortal() } }
-          EOF
-          cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2G
-          minecraft_version=1.21.4
-          yarn_mappings=1.21.4+build.8
-          loader_version=0.16.10
-          fabric_version=0.118.0+1.21.4
-          mod_version=1.0.0
-          maven_group=com.cosmichorror
-          archives_base_name=CosmicHorrorAdmin
-          EOF
-          cat << 'EOF' > build.gradle
-          plugins { id 'fabric-loom' version '1.9-SNAPSHOT' }
-          version = project.mod_version
-          group = project.maven_group
-          base { archivesName = project.archives_base_name }
-          dependencies {
-              minecraft "com.mojang:minecraft:${project.minecraft_version}"
-              mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-              modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-              modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-          }
-          processResources {
-              inputs.property "version", project.version
-              filesMatching("fabric.mod.json") { expand "version": project.version }
-          }
-          tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
-          EOF
-          cat << 'EOF' > src/main/resources/fabric.mod.json
-          {
-            "schemaVersion": 1,
-            "id": "cosmichorroradmin",
-            "version": "${version}",
-            "name": "CosmicHorror Admin",
-            "description": "G tuslu CosmicHorror yonetici ve atmosfer modu.",
-            "authors": ["prolaysgamer"],
-            "license": "MIT",
-            "environment": "client",
-            "entrypoints": { "client": ["com.cosmichorror.admin.CosmicHorrorAdminClient"] },
-            "mixins": ["cosmichorroradmin.mixins.json"],
-            "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*" }
-          }
-          EOF
-          cat << 'EOF' > src/main/resources/cosmichorroradmin.mixins.json
-          {
-            "required": true,
-            "package": "com.cosmichorror.admin.mixin",
-            "compatibilityLevel": "JAVA_21",
-            "client": ["InGameHudMixin", "DebugHudMixin", "GameMenuScreenMixin", "LightmapTextureManagerMixin", "GameRendererMixin"],
-            "injectors": { "defaultRequire": 1 }
-          }
-          EOF
-          cat << 'EOF' > src/main/java/com/cosmichorror/admin/AdminState.java
-          package com.cosmichorror.admin;
-          public class AdminState {
-              public static boolean fullbright = true;
-              public static boolean letterbox = true;
-              public static boolean fovLock = false;
-              public static boolean uiGlitches = false;
-              public static boolean grayscale = false;
-          }
-          EOF
-          cat << 'EOF' > src/main/java/com/cosmichorror/admin/AdminScreen.java
-          package com.cosmichorror.admin;
-          import net.minecraft.client.gui.DrawContext;
-          import net.minecraft.client.gui.screen.Screen;
-          import net.minecraft.client.gui.widget.ButtonWidget;
-          import net.minecraft.text.Text;
-          public class AdminScreen extends Screen {
-              public AdminScreen() { super(Text.literal("§4§lCosmicHorror §7- §fYonetici Paneli")); }
-              @Override
-              protected void init() {
-                  int cx = this.width / 2, sy = this.height / 2 - 65;
-                  this.addDrawableChild(ButtonWidget.builder(lbl("Fullbright", AdminState.fullbright), b -> { AdminState.fullbright = !AdminState.fullbright; b.setMessage(lbl("Fullbright", AdminState.fullbright)); }).dimensions(cx - 110, sy, 220, 20).build());
-                  this.addDrawableChild(ButtonWidget.builder(lbl("Sinema Seritleri", AdminState.letterbox), b -> { AdminState.letterbox = !AdminState.letterbox; b.setMessage(lbl("Sinema Seritleri", AdminState.letterbox)); }).dimensions(cx - 110, sy + 25, 220, 20).build());
-                  this.addDrawableChild(ButtonWidget.builder(lbl("Kisitli FOV (63)", AdminState.fovLock), b -> { AdminState.fovLock = !AdminState.fovLock; b.setMessage(lbl("Kisitli FOV (63)", AdminState.fovLock)); }).dimensions(cx - 110, sy + 50, 220, 20).build());
-                  this.addDrawableChild(ButtonWidget.builder(lbl("F3 / Esc Sakalari", AdminState.uiGlitches), b -> { AdminState.uiGlitches = !AdminState.uiGlitches; b.setMessage(lbl("F3 / Esc Sakalari", AdminState.uiGlitches)); }).dimensions(cx - 110, sy + 75, 220, 20).build());
-                  this.addDrawableChild(ButtonWidget.builder(lbl("Siyah-Beyaz Filtre", AdminState.grayscale), b -> { AdminState.grayscale = !AdminState.grayscale; b.setMessage(lbl("Siyah-Beyaz Filtre", AdminState.grayscale)); }).dimensions(cx - 110, sy + 100, 220, 20).build());
-                  this.addDrawableChild(ButtonWidget.builder(Text.literal("§7Kapat"), b -> this.close()).dimensions(cx - 60, sy + 132, 120, 20).build());
-              }
-              private Text lbl(String n, boolean a) { return Text.literal(n + ": " + (a ? "§aACIK" : "§cKAPALI")); }
-              @Override
-              public void render(DrawContext ctx, int mx, int my, float d) {
-                  this.renderBackground(ctx, mx, my, d);
-                  ctx.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, this.height / 2 - 90, 0xFFFFFF);
-                  super.render(ctx, mx, my, d);
-              }
-              @Override
-              public boolean shouldPause() { return false; }
-          }
-          EOF
-          cat << 'EOF' > src/main/java/com/cosmichorror/admin/CosmicHorrorAdminClient.java
-          package com.cosmichorror.admin;
-          import net.fabricmc.api.ClientModInitializer;
-          import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-          import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-          import net.minecraft.client.option.KeyBinding;
-          import net.minecraft.client.util.InputUtil;
-          import org.lwjgl.glfw.GLFW;
-          public class CosmicHorrorAdminClient implements ClientModInitializer {
-              private static KeyBinding key;
-              @Override
-              public void onInitializeClient() {
-                  key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.cosmichorroradmin.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.cosmichorroradmin"));
-                  ClientTickEvents.END_CLIENT_TICK.register(c -> { while (key.wasPressed()) { if (c.currentScreen == null) c.setScreen(new AdminScreen()); } });
-              }
-          }
-          EOF
-          cat << 'EOF' > src/main/java/com/cosmichorror/admin/mixin/InGameHudMixin.java
-          package com.cosmichorror.admin.mixin;
-          import com.cosmichorror.admin.AdminState;
-          import net.minecraft.client.gui.DrawContext;
-          import net.minecraft.client.gui.hud.InGameHud;
-          import net.minecraft.client.render.RenderTickCounter;
-          import org.spongepowered.asm.mixin.Mixin;
-          import org.spongepowered.asm.mixin.injection.At;
-          import org.spongepowered.asm.mixin.injection.Inject;
-          import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-          @Mixin(InGameHud.class)
-          public class InGameHudMixin {
-              @Inject(method = "render", at = @At("TAIL"))
-              private void renderEffects(DrawContext ctx, RenderTickCounter tc, CallbackInfo ci) {
-                  int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
-                  if (AdminState.letterbox) {
-                      int bar = (int)(h * 0.08f);
-                      ctx.fill(0, 0, w, bar, 0xFF000000);
-                      ctx.fill(0, h - bar, w, h, 0xFF000000);
-                  }
-                  if (AdminState.grayscale) {
-                      ctx.fill(0, 0, w, h, 0x55181818);
-                  }
-              }
-          }
-          EOF
-          cat << 'EOF' > src/main/java/com/cosmichorror/admin/mixin/DebugHudMixin.java
-          package com.cosmichorror.admin.mixin;
-          import com.cosmichorror.admin.AdminState;
-          import net.minecraft.client.gui.hud.DebugHud;
-          import org.spongepowered.asm.mixin.Mixin;
-          import org.spongepowered.asm.mixin.injection.At;
-          import org.spongepowered.asm.mixin.injection.Inject;
-          import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-          import java.util.List;
-          @Mixin(DebugHud.class)
-          public class DebugHudMixin {
-              @Inject(method = "getLeftText", at = @At("RETURN"))
-              private void corruptCoords(CallbackInfoReturnable<List<String>> cir) {
-                  if (!AdminState.uiGlitches) return;
-                  List<String> lines = cir.getReturnValue();
-                  for (int i = 0; i < lines.size(); i++) {
-                      if (lines.get(i).startsWith("XYZ:") || lines.get(i).startsWith("Block:")) {
-                          lines.set(i, "§4§kXYZ: 666.666 / -999.999 / 666.666");
-                      }
-                  }
-              }
-          }
-          EOF
-          cat << 'EOF' > src/main/java/com/cosmichorror/admin/mixin/GameMenuScreenMixin.java
-          package com.cosmichorror.admin.mixin;
-          import com.cosmichorror.admin.AdminState;
-          import net.minecraft.client.gui.screen.GameMenuScreen;
-        
+      - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CosmicHorrorAdmin-Jar
+          path: build/libs/CosmicHorrorAdmin-1.0.0.jar
